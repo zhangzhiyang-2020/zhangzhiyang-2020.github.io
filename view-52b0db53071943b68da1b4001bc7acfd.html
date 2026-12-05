@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self' about:; img-src data:; base-uri about:; form-action 'none'">
+  <title>共享文档</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #183035; background: #f2f6f5; }
+    body { margin: 0; }
+    main { max-width: 34rem; margin: min(18vh, 8rem) auto 0; padding: 2rem; }
+    h1 { margin: 0 0 .75rem; font-size: 1.75rem; }
+    p { line-height: 1.65; }
+    iframe { display: block; width: 100%; height: 100vh; height: 100dvh; border: 0; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main id="notice">
+    <h1>共享文档</h1>
+    <p id="status" role="status">请使用发送者提供的完整分享链接。</p>
+    <noscript><p>浏览器需要启用 JavaScript 才能在本机解密文档。</p></noscript>
+  </main>
+  <iframe id="document" title="共享文档内容" sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" hidden></iframe>
+  <script>
+    addEventListener('hashchange', () => location.reload());
+    (async () => {
+      const fragment = location.hash.slice(1);
+      if (!fragment) return;
+      const status = document.getElementById('status');
+      if (!/^[A-Za-z0-9_-]{43}$/.test(fragment)) {
+        status.textContent = '分享链接不完整。请向发送者索取完整链接。';
+        return;
+      }
+      if (!globalThis.crypto?.subtle) {
+        status.textContent = '当前浏览器无法解密此文档。请使用新版浏览器打开 HTTPS 链接。';
+        return;
+      }
+
+      const decode = (value) => Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
+      status.textContent = '正在打开文档…';
+      try {
+        const key = await crypto.subtle.importKey(
+          'raw', decode(fragment.replace(/-/g, '+').replace(/_/g, '/') + '='),
+          'AES-GCM', false, ['decrypt']
+        );
+        const content = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: decode('nT9F92f4ozTpHwl2'), tagLength: 128 },
+          key, decode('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')
+        );
+        const frame = document.getElementById('document');
+        const html = new TextDecoder('utf-8', { fatal: true }).decode(content);
+        frame.srcdoc = html.replace(/<head\b[^>]*>/i, (head) => head + '<base href="about:srcdoc">');
+        document.getElementById('notice').hidden = true;
+        frame.hidden = false;
+      } catch {
+        status.textContent = '无法打开文档。请检查链接是否完整，或向发送者索取新链接。';
+      }
+    })();
+  </script>
+</body>
+</html>
